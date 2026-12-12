@@ -1,0 +1,13 @@
+{
+  "name": "classcue",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Live classroom captions that tell you what matters.",
+  "scripts": {
+    "dev": "node --env-file=.env dev-server.mjs",
+    "test": "node --test"
+  },
+  "engines": { "node": ">=20.6" },
+  "license": "MIT"
+}

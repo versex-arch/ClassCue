@@ -1,0 +1,30 @@
+{
+  "language": "en",
+  "student": "Daniyal",
+  "lines": [
+    { "text": "Okay everyone, settle down, phones away please.", "cues": [] },
+    { "text": "Today we start a new topic: the water cycle.", "cues": [] },
+    { "text": "Evaporation is when liquid water turns into vapour because of heat.", "cues": ["definition"] },
+    { "text": "Most of it comes from the oceans, not from lakes or rivers.", "cues": [] },
+    { "text": "So why do you think puddles disappear faster on a sunny day?", "cues": ["question"] },
+    { "text": "Good, because the sun gives more energy to the water.", "cues": [] },
+    { "text": "When the vapour rises and cools, it forms clouds. This is called condensation.", "cues": ["definition"] },
+    { "text": "Write this down: evaporation, condensation, precipitation, collection.", "cues": ["key"] },
+    { "text": "These four stages will definitely be on the test next week.", "cues": ["key"] },
+    { "text": "Daniyal, can you give me an example of precipitation?", "cues": ["name", "question"] },
+    { "text": "Yes, rain, snow and hail are all precipitation.", "cues": [] },
+    { "text": "I remember when I visited the mountains last summer, it snowed in July.", "cues": [] },
+    { "text": "Anyway, let's look at the diagram on page sixty.", "cues": [] },
+    { "text": "Transpiration means water leaving plants through their leaves.", "cues": ["definition"] },
+    { "text": "Does anyone know how much of Earth's water is fresh water?", "cues": ["question"] },
+    { "text": "Only about three percent, and most of that is frozen.", "cues": [] },
+    { "text": "That's an important number, remember it.", "cues": ["key"] },
+    { "text": "Let's take a short break, two minutes.", "cues": [] },
+    { "text": "Okay, back to work.", "cues": [] },
+    { "text": "For homework, draw the water cycle and label all four stages.", "cues": ["task"] },
+    { "text": "Please hand it in by Wednesday.", "cues": ["task"] },
+    { "text": "And bring your lab coats on Friday, we have an experiment.", "cues": ["task"] },
+    { "text": "Any questions?", "cues": ["question"] },
+    { "text": "Great, see you tomorrow.", "cues": [] }
+  ]
+}

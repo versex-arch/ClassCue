@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f1115">
+  <meta name="description" content="ClassCue — live classroom captions that tell you what matters: questions, homework, test hints and your name.">
+  <title>ClassCue — live captions that understand the classroom</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#captions" data-i18n="btn.backToLive">Skip to captions</a>
+  <div id="announcer" class="sr" aria-live="assertive"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <img src="icon.svg" alt="" width="26" height="26">
+      <h1>ClassCue</h1>
+    </div>
+    <div class="status-wrap">
+      <span class="meter" aria-hidden="true"><span id="meterDot"></span></span>
+      <span class="status" role="status" id="status" data-i18n="status.ready">Ready</span>
+      <span class="latency" id="latency"></span>
+    </div>
+    <button class="icon-btn" id="tasksBtn" data-i18n-aria="aria.tasks" data-i18n-title="aria.tasks">
+      <span aria-hidden="true">📝</span><span class="badge" id="tasksBadge" hidden>0</span>
+    </button>
+    <button class="icon-btn" id="historyBtn" data-i18n-aria="aria.history" data-i18n-title="aria.history">
+      <span aria-hidden="true">🗂</span>
+    </button>
+    <button class="icon-btn" id="settingsBtn" data-i18n-aria="aria.settings" data-i18n-title="aria.settings">
+      <span aria-hidden="true">⚙</span>
+    </button>
+  </header>
+
+  <nav class="rail" id="rail" aria-label="Cues">
+    <span class="topic" id="topic" hidden></span>
+    <ol class="rail-list" id="railList"></ol>
+    <span class="rail-empty" id="railEmpty" data-i18n="rail.empty">Cues will appear here</span>
+  </nav>
+
+  <main id="captions" class="captions" tabindex="-1">
+    <div class="empty" id="empty">
+      <p class="big" data-i18n="empty.title" data-i18n-html>Tap <strong>Start</strong> and put your phone near the speaker.</p>
+      <p data-i18n="empty.body"></p>
+      <p class="or" data-i18n="empty.or">or</p>
+      <button class="secondary" id="sampleBtn" data-i18n="btn.sample">Try a sample lesson</button>
+    </div>
+    <ol id="lines" class="lines"></ol>
+  </main>
+
+  <section id="tiredView" class="tired-view" hidden aria-labelledby="tiredTitle">
+    <h2 id="tiredTitle" data-i18n="tired.title">Resting mode</h2>
+    <p data-i18n="tired.body"></p>
+    <ol id="tiredList" class="tired-list"></ol>
+    <p id="tiredNone" class="muted" data-i18n="tired.none">Nothing important yet.</p>
+  </section>
+
+  <button id="jumpBtn" class="jump" hidden data-i18n="btn.backToLive">↓ Back to live</button>
+
+  <footer class="controls">
+    <button id="startBtn" class="primary" data-i18n="btn.start">▶ Start</button>
+    <button id="lostBtn" class="tool" disabled><span aria-hidden="true">🧭</span> <span data-i18n="btn.lost">I'm lost</span></button>
+    <button id="tiredBtn" class="tool" aria-pressed="false" disabled><span aria-hidden="true">😌</span> <span id="tiredLabel" data-i18n="btn.tired">Tired</span></button>
+    <button id="endBtn" class="tool" disabled><span aria-hidden="true">📘</span> <span data-i18n="btn.end">End lesson</span></button>
+  </footer>
+
+  <!-- It's you! -->
+  <dialog id="alertDialog" class="alert" aria-labelledby="alertTitle">
+    <h2 id="alertTitle" data-i18n="alert.title">It's you!</h2>
+    <p class="muted" data-i18n="alert.subtitle">Your name was just said:</p>
+    <blockquote id="alertContext" class="alert-context"></blockquote>
+    <blockquote id="alertLine" class="alert-line"></blockquote>
+    <form method="dialog"><button class="primary big-btn" data-i18n="btn.gotIt">Got it</button></form>
+  </dialog>
+
+  <!-- Recap -->
+  <dialog id="recapDialog" class="sheet" aria-labelledby="recapTitle">
+    <header class="sheet-head">
+      <h2 id="recapTitle"></h2>
+      <form method="dialog"><button class="icon-btn" data-i18n-aria="btn.close">✕</button></form>
+    </header>
+    <div id="recapBody" class="sheet-body" aria-live="polite"></div>
+  </dialog>
+
+  <!-- Tasks -->
+  <dialog id="tasksDialog" class="sheet" aria-labelledby="tasksTitle">
+    <header class="sheet-head">
+      <h2 id="tasksTitle" data-i18n="tasks.title">Homework &amp; deadlines</h2>
+      <form method="dialog"><button class="icon-btn" data-i18n-aria="btn.close">✕</button></form>
+    </header>
+    <div class="sheet-body">
+      <ul id="tasksList" class="tasks"></ul>
+      <p id="tasksEmpty" class="muted" data-i18n="tasks.empty"></p>
+      <button id="icsBtn" class="secondary" data-i18n="btn.exportIcs">Add to calendar (.ics)</button>
+      <p id="icsNote" class="muted" hidden data-i18n="tasks.icsNone"></p>
+    </div>
+  </dialog>
+
+  <!-- Lesson notes -->
+  <dialog id="packDialog" class="sheet full" aria-labelledby="packTitle">
+    <header class="sheet-head">
+      <h2 id="packTitle" data-i18n="pack.title">Lesson notes</h2>
+      <form method="dialog"><button class="icon-btn" data-i18n-aria="btn.close">✕</button></form>
+    </header>
+    <div id="packBody" class="sheet-body" aria-live="polite"></div>
+  </dialog>
+
+  <!-- History -->
+  <dialog id="historyDialog" class="sheet" aria-labelledby="historyTitle">
+    <header class="sheet-head">
+      <h2 id="historyTitle" data-i18n="history.title">Past lessons</h2>
+      <form method="dialog"><button class="icon-btn" data-i18n-aria="btn.close">✕</button></form>
+    </header>
+    <div class="sheet-body">
+      <ul id="historyList" class="history"></ul>
+      <p id="historyEmpty" class="muted" data-i18n="history.empty"></p>
+    </div>
+  </dialog>
+
+  <!-- Settings -->
+  <dialog id="settingsDialog" class="sheet" aria-labelledby="settingsTitle">
+    <header class="sheet-head">
+      <h2 id="settingsTitle" data-i18n="settings.title">Settings</h2>
+      <form method="dialog"><button class="icon-btn" data-i18n-aria="btn.close">✕</button></form>
+    </header>
+    <div class="sheet-body settings">
+      <label><span data-i18n="settings.name">Your name</span>
+        <input id="nameInput" type="text" autocomplete="off" maxlength="80">
+        <small data-i18n="settings.nameHint"></small>
+      </label>
+      <label><span data-i18n="settings.terms">Subject words</span>
+        <input id="termsInput" type="text" autocomplete="off" maxlength="300">
+        <small data-i18n="settings.termsHint"></small>
+      </label>
+      <label><span data-i18n="settings.lang">Lesson language</span>
+        <select id="langSelect">
+          <option value="" data-i18n="settings.auto">Auto-detect</option>
+          <option value="en">English</option>
+          <option value="ru">Русский</option>
+          <option value="kk">Қазақша</option>
+        </select>
+      </label>
+      <label><span data-i18n="settings.outLang">Recaps and notes in</span>
+        <select id="outLangSelect">
+          <option value="" data-i18n="settings.sameAsLesson">Same as the lesson</option>
+          <option value="en">English</option>
+          <option value="ru">Русский</option>
+          <option value="kk">Қазақша</option>
+        </select>
+      </label>
+      <label><span data-i18n="settings.engine">Speech engine</span>
+        <select id="engineSelect">
+          <option value="whisper" data-i18n="settings.engineWhisper">Whisper</option>
+          <option value="browser" data-i18n="settings.engineBrowser">Browser</option>
+        </select>
+      </label>
+      <label><span data-i18n="settings.ui">Interface language</span>
+        <select id="uiSelect">
+          <option value="en">English</option>
+          <option value="ru">Русский</option>
+        </select>
+      </label>
+      <label><span data-i18n="settings.size">Text size</span>
+        <input id="sizeInput" type="range" min="18" max="60" step="2" value="30">
+      </label>
+      <label class="check"><input id="contrastInput" type="checkbox"> <span data-i18n="settings.contrast">High contrast</span></label>
+      <label class="check"><input id="dyslexiaInput" type="checkbox"> <span data-i18n="settings.dyslexia">Extra letter spacing</span></label>
+      <label class="check"><input id="vibrateInput" type="checkbox" checked> <span data-i18n="settings.vibrate">Vibrate on alerts</span></label>
+      <p class="privacy" data-i18n="settings.privacy"></p>
+    </div>
+  </dialog>
+
+  <!-- Voice activity detection (Silero VAD) runs in the browser -->
+  <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/ort.wasm.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@ricky0123/vad-web@0.0.29/dist/bundle.min.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
