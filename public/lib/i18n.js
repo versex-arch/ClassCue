@@ -5,6 +5,15 @@
 const STRINGS = {
   en: {
     "a11y.skip": "Skip to captions",
+    "source.label": "Listen to",
+    "source.mic": "Microphone",
+    "source.tab": "Computer sound",
+    "status.pickTab": "Choose the tab with the lesson and turn on \"Share tab audio\"",
+    "status.noTabAudio": "No sound came through. Press Start again, pick the lesson's tab and turn on \"Share tab audio\".",
+    "status.tabCancelled": "Sharing was cancelled. Press Start to choose the lesson's tab.",
+    "status.tabFailed": "Couldn't get the tab's sound. Try again in Chrome or Edge.",
+    "status.tabUnsupported": "Computer sound works in Chrome and Edge on a computer.",
+    "welcome.step2tab": "Open the online lesson in another tab of this browser. When you press Start, choose that tab and turn on \"Share tab audio\".",
     "a11y.smaller": "Smaller text",
     "a11y.bigger": "Bigger text",
 
@@ -125,7 +134,7 @@ const STRINGS = {
     "help.tired": "Hides the word-by-word text and shows only the important moments. When you come back, you get a summary of what you missed.",
     "help.end": "Makes notes of the lesson: a summary, new words, a short quiz and the homework.",
     "help.tipsTitle": "For better captions",
-    "help.tips": "Keep the phone close to the teacher, in a quiet room. Write subject words in Settings, like names and terms the teacher will use. Tell your teacher you use live captions.",
+    "help.tips": "Online lesson? On a computer in Chrome or Edge, switch to Computer sound and choose the lesson's tab. In a classroom, keep the phone close to the teacher, in a quiet room. Write subject words in Settings, like names and terms the teacher will use. Tell your teacher you use live captions.",
 
     "settings.title": "Settings",
     "settings.groupYou": "About you",
@@ -155,6 +164,15 @@ const STRINGS = {
   },
   ru: {
     "a11y.skip": "Перейти к субтитрам",
+    "source.label": "Что слушать",
+    "source.mic": "Микрофон",
+    "source.tab": "Звук компьютера",
+    "status.pickTab": "Выберите вкладку с уроком и включите «Поделиться звуком вкладки»",
+    "status.noTabAudio": "Звук не пришёл. Нажмите Старт ещё раз, выберите вкладку с уроком и включите «Поделиться звуком вкладки».",
+    "status.tabCancelled": "Вы отменили выбор вкладки. Нажмите Старт, чтобы выбрать вкладку с уроком.",
+    "status.tabFailed": "Не удалось получить звук вкладки. Попробуйте в Chrome или Edge.",
+    "status.tabUnsupported": "Звук компьютера работает в Chrome и Edge на компьютере.",
+    "welcome.step2tab": "Откройте онлайн-урок в другой вкладке этого браузера. Когда нажмёте Старт, выберите эту вкладку и включите «Поделиться звуком вкладки».",
     "a11y.smaller": "Меньше текст",
     "a11y.bigger": "Больше текст",
 
@@ -275,7 +293,7 @@ const STRINGS = {
     "help.tired": "Прячет сплошной текст и оставляет только важное. Когда вернётесь, покажет, что вы пропустили.",
     "help.end": "Делает конспект урока: кратко, новые слова, небольшой тест и домашку.",
     "help.tipsTitle": "Чтобы субтитры были точнее",
-    "help.tips": "Держите телефон ближе к учителю, в тихом классе. Впишите в настройках слова предмета: имена и термины, которые будет говорить учитель. Предупредите учителя, что пользуетесь субтитрами.",
+    "help.tips": "Онлайн-урок? На компьютере в Chrome или Edge переключитесь на «Звук компьютера» и выберите вкладку с уроком. В классе держите телефон ближе к учителю, в тихом классе. Впишите в настройках слова предмета: имена и термины, которые будет говорить учитель. Предупредите учителя, что пользуетесь субтитрами.",
 
     "settings.title": "Настройки",
     "settings.groupYou": "О вас",

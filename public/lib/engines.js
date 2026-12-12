@@ -28,16 +28,59 @@ export class WhisperEngine {
 
   static available() { return Boolean(window.vad?.MicVAD); }
 
+  /** Can this browser listen to another tab's sound? (Chrome and Edge on a computer.) */
+  static canCaptureTab() {
+    const ua = navigator.userAgent;
+    const chromium = /Chrome|Edg\//.test(ua) && !/Firefox|FxiOS/.test(ua);
+    const mobile = /Android|iPhone|iPad|Mobile/.test(ua);
+    return Boolean(navigator.mediaDevices?.getDisplayMedia) && chromium && !mobile;
+  }
+
+  /**
+   * Ask the browser for a tab's sound (online lessons: Zoom, Meet, YouTube...).
+   * The person picks the tab and ticks "Share tab audio" in the browser's own dialog.
+   */
+  async getTabStream() {
+    const stream = await navigator.mediaDevices.getDisplayMedia({
+      video: { frameRate: 1, width: 320, height: 180 }, // browsers require video; we never use it
+      audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
+      systemAudio: "include",
+      selfBrowserSurface: "exclude", // don't offer ClassCue's own tab
+      preferCurrentTab: false,
+    });
+    const audio = stream.getAudioTracks();
+    if (audio.length === 0) {
+      for (const track of stream.getTracks()) track.stop();
+      throw Object.assign(new Error("no tab audio"), { code: "noTabAudio" });
+    }
+    this.tabStream = stream;
+    // The person pressed "Stop sharing" in the browser bar.
+    audio[0].addEventListener("ended", () => this.cb.onEnded?.());
+    return new MediaStream(audio);
+  }
+
   async start() {
     if (!WhisperEngine.available()) throw Object.assign(new Error("vad"), { code: "noVad" });
+    const { source } = this.getOptions();
+    if (source === "tab" && !this.vad) {
+      if (!WhisperEngine.canCaptureTab()) throw Object.assign(new Error("tab"), { code: "tabUnsupported" });
+      this.cb.onStatus("status.pickTab", {}, "");
+    }
     if (!this.vad) {
-      this.vad = await window.vad.MicVAD.new({
+      const options = {
         onnxWASMBasePath: CDN.ort,
         baseAssetPath: CDN.vad,
         onSpeechStart: () => this.cb.onSpeech(true),
         onVADMisfire: () => this.cb.onSpeech(false),
         onSpeechEnd: (audio) => { this.cb.onSpeech(false); this.buffer.push(audio, Date.now()); },
-      });
+      };
+      if (source === "tab") {
+        options.getStream = () => this.getTabStream();
+        options.pauseStream = async () => {};       // keep the shared tab while paused
+        options.resumeStream = async (s) => s;
+      }
+      this.vad = await window.vad.MicVAD.new(options);
+      this.source = source;
     }
     await this.vad.start();
   }
@@ -45,6 +88,13 @@ export class WhisperEngine {
   async stop() {
     try { await this.vad?.pause(); } catch { /* ignore */ }
     this.buffer.flush();
+    if (this.source === "tab") {
+      // Stop sharing completely, so the browser's "sharing" bar goes away.
+      for (const track of this.tabStream?.getTracks() || []) track.stop();
+      try { await this.vad?.destroy?.(); } catch { /* ignore */ }
+      this.vad = null;
+      this.tabStream = null;
+    }
   }
 
   enqueue(samples, endedAt) {

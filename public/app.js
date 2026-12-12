@@ -55,7 +55,7 @@ async function postJson(url, body) {
 const SETTINGS_KEY = "classcue.settings.v2";
 const settings = {
   name: "", terms: "", lang: "", outLang: "", engine: "whisper", ui: defaultLanguage(),
-  size: 30, theme: "auto", dyslexia: false, vibrate: true,
+  size: 30, theme: "auto", dyslexia: false, vibrate: true, source: "mic",
   ...storage.get(SETTINGS_KEY, {}),
 };
 let myNameKeys = nameKeys(settings.name);
@@ -610,8 +610,9 @@ const engineCallbacks = {
   onText: (line, text, endedAt) => finishLine(line, text, endedAt),
   onFail: (line, reason) => failLine(line, reason),
   onStatus: (key, vars, kind) => setStatus(key, vars, kind),
+  onEnded: () => { if (running === "mic") stop(); },
 };
-const engineOptions = () => ({ lang: settings.lang, name: settings.name, terms: settings.terms });
+const engineOptions = () => ({ lang: settings.lang, name: settings.name, terms: settings.terms, source: settings.source });
 
 async function keepScreenOn() {
   try { wakeLock = await navigator.wakeLock?.request("screen"); } catch { /* not critical */ }
@@ -621,7 +622,8 @@ async function start() {
   el.startBtn.disabled = true;
   setStatus("status.starting");
   try {
-    engine = settings.engine === "browser" && BrowserEngine.available()
+    // The browser's own recogniser only hears the microphone, so a tab's sound always goes to Whisper.
+    engine = settings.engine === "browser" && settings.source !== "tab" && BrowserEngine.available()
       ? new BrowserEngine(engineCallbacks, engineOptions)
       : new WhisperEngine(engineCallbacks, engineOptions);
     await engine.start();
@@ -630,8 +632,12 @@ async function start() {
     keepScreenOn();
   } catch (err) {
     console.error(err);
+    const tab = settings.source === "tab";
     const key = err?.code === "noVad" ? "status.noVad"
-      : err && (err.name === "NotAllowedError" || err.name === "SecurityError") ? "status.denied" : "status.micFailed";
+      : err?.code === "noTabAudio" ? "status.noTabAudio"
+      : err?.code === "tabUnsupported" ? "status.tabUnsupported"
+      : err && (err.name === "NotAllowedError" || err.name === "SecurityError") ? (tab ? "status.tabCancelled" : "status.denied")
+      : tab ? "status.tabFailed" : "status.micFailed";
     setStatus(key, {}, "error");
     engine = null;
   } finally {
@@ -695,7 +701,27 @@ function renderAll() {
   if (statusKey) el.status.textContent = t(statusKey);
 }
 
+function initSource() {
+  const tabOk = WhisperEngine.canCaptureTab();
+  if (!tabOk && settings.source === "tab") settings.source = "mic";
+  el.sourceGroup.hidden = !tabOk; // phones and Firefox can't share a tab's sound
+  const sync = () => {
+    for (const input of el.sourceGroup.querySelectorAll("input")) input.checked = input.value === settings.source;
+    document.body.classList.toggle("source-tab", settings.source === "tab");
+  };
+  for (const input of el.sourceGroup.querySelectorAll("input")) {
+    input.addEventListener("change", async () => {
+      if (running === "mic") await stop(); // switching source restarts listening
+      settings.source = input.value;
+      storage.set(SETTINGS_KEY, settings);
+      sync();
+    });
+  }
+  sync();
+}
+
 function initExtras() {
+  initSource();
   // Text size buttons on the main screen.
   const setSize = (delta) => {
     settings.size = Math.max(18, Math.min(64, Number(settings.size) + delta));

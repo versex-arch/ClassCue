@@ -16,6 +16,7 @@ const P = {
   task: '<path d="M4 20h4.2L19.4 8.8a2 2 0 0 0 0-2.8l-1.4-1.4a2 2 0 0 0-2.8 0L4 15.8z"/><path d="m13.8 6 4.2 4.2"/>',
   key: '<path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.9z"/>',
   definition: '<path d="M3 5h6a3 3 0 0 1 3 3v12a2.2 2.2 0 0 0-2.2-2.2H3z"/><path d="M21 5h-6a3 3 0 0 0-3 3v12a2.2 2.2 0 0 1 2.2-2.2H21z"/>',
+  screen: '<rect x="3" y="4.5" width="18" height="12" rx="2"/><path d="M8.5 20h7M12 16.5V20"/><path d="M10 8.5v4M12.5 7.5v6M15 9.5v2"/>',
   close: '<path d="M6 6l12 12M18 6 6 18"/>',
   down: '<path d="M12 5v14M6 13l6 6 6-6"/>',
   play: '<path d="M8 5.5v13l10.5-6.5z" fill="currentColor" stroke="none"/>',

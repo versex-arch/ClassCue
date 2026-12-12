@@ -98,6 +98,16 @@ body.is-listening .dot { background: var(--ok); }
 .size-btn.big { font-size: 20px; }
 .size-btn .minus { font-size: 14px; }
 
+/* ---------- what to listen to ---------- */
+.source { display: flex; border: 1px solid var(--line); border-radius: 10px; padding: 2px; margin: 0 0 0 auto; gap: 2px; }
+.source-opt { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 4px 12px; border-radius: 8px; cursor: pointer; font-size: 15px; }
+.source-opt input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.source-opt:has(input:checked) { background: var(--ink); color: var(--bg); font-weight: 700; }
+.source-opt:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+.for-tab { display: none; }
+body.source-tab .for-tab { display: inline; }
+body.source-tab .for-mic { display: none; }
+
 /* ---------- recent moments ---------- */
 .rail {
   display: flex; align-items: center; gap: 10px; padding: 8px 12px; min-height: 56px;

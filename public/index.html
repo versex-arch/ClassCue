@@ -40,6 +40,11 @@
       <span class="status" role="status" id="status" data-i18n="status.ready">Not listening</span>
       <span class="latency" id="latency"></span>
     </div>
+    <fieldset class="source" id="sourceGroup" hidden>
+      <legend class="sr" data-i18n="source.label">Listen to</legend>
+      <label class="source-opt"><input type="radio" name="source" value="mic"><i data-icon="mic" data-size="18"></i><span data-i18n="source.mic">Microphone</span></label>
+      <label class="source-opt"><input type="radio" name="source" value="tab"><i data-icon="screen" data-size="18"></i><span data-i18n="source.tab">Computer sound</span></label>
+    </fieldset>
     <div class="size-controls" role="group" data-i18n-aria="settings.size">
       <button class="size-btn" id="sizeDown" data-i18n-aria="a11y.smaller"><span aria-hidden="true">A</span><span class="minus" aria-hidden="true">−</span></button>
       <button class="size-btn big" id="sizeUp" data-i18n-aria="a11y.bigger"><span aria-hidden="true">A</span><span class="minus" aria-hidden="true">+</span></button>
@@ -62,7 +67,7 @@
           <label for="welcomeName" data-i18n="welcome.step1">Write your name, so you know when the teacher calls you.</label>
           <input id="welcomeName" type="text" autocomplete="given-name" maxlength="80" data-i18n-placeholder="welcome.namePlaceholder">
         </li>
-        <li data-i18n="welcome.step2">Put your phone close to the teacher, about one or two metres away.</li>
+        <li><span class="for-mic" data-i18n="welcome.step2">Put your phone close to the teacher, about one or two metres away.</span><span class="for-tab" data-i18n="welcome.step2tab">Open the online lesson in another tab of this browser. When you press Start, choose that tab and turn on "Share tab audio".</span></li>
         <li data-i18n="welcome.step3" data-i18n-html>Press <strong>Start listening</strong> at the bottom of the screen.</li>
       </ol>
       <div class="welcome-actions">

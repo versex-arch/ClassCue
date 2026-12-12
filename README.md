@@ -17,6 +17,7 @@ ClassCue is a phone-first web app. Put your phone on the desk, tap **Start**, an
 
 | | Feature | What it does |
 |---|---|---|
+| 🖥 | **Online lessons too** | On a computer in Chrome or Edge, switch to **Computer sound** and pick the tab with Zoom, Meet, Teams or a YouTube lesson. ClassCue captions that tab's sound, no microphone needed. |
 | 💬 | **Live captions** | Large, readable captions 0.4–0.8 s after each sentence in our tests. Atkinson Hyperlegible font, adjustable size, high contrast, dyslexia-friendly spacing. |
 | 🏷 | **Cues** | Marks each moment that matters: ❓ question, 📝 homework/deadline, 📌 "this will be on the test", 📖 definition. A cue rail at the top shows the latest ones, so after looking at the board **one glance tells you what you missed**. |
 | 🔔 | **It's you!** | When the teacher says your name, the screen flashes, the phone vibrates, and the sentence (with the one before it) is shown in large text, so you know what you were asked. Spelling variants and Russian case endings are handled (Даниял = Daniyal = Danial; Даниялу). |
@@ -26,7 +27,7 @@ ClassCue is a phone-first web app. Put your phone on the desk, tap **Start**, an
 | 📘 | **Lesson notes** | After class: summary, key terms, a 5-question self-check quiz, homework, and the full transcript, downloadable as Markdown. Past lessons stay on the device. |
 | 🌍 | **Languages** | Lessons in English, Russian or Kazakh. Interface in English and Russian. Recaps and notes can be written in a different language from the lesson, which helps students studying in a second language. |
 
-**Try it without a classroom:** open the app and tap **Try a sample lesson**. A scripted lesson plays through every feature.
+**Try it without a classroom:** open https://classcue-xi.vercel.app and tap **Try a sample lesson first**. A scripted lesson plays through every feature.
 
 ### Who it helps
 
@@ -50,7 +51,7 @@ The interface looks like a classroom whiteboard: dark ink on a light board, with
 
 ```
                        on the phone                                     server (Vercel)            Groq
- mic ─► Silero VAD ─► speech segment ─► WAV ─────────────► /api/transcribe ─────────► Whisper large-v3-turbo
+ mic or a tab's sound ─► Silero VAD ─► speech segment ─► WAV ─────────────► /api/transcribe ─────────► Whisper large-v3-turbo
                                                                                               │
  caption ◄────────────────────────────────────────────────────────────────────────────────────┘
     │
