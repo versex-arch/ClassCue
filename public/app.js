@@ -4,13 +4,13 @@ import { buildIcs } from "./lib/ics.js";
 import { buildNotesMarkdown } from "./lib/notes.js";
 import { sampleLines } from "./lib/sample-lesson.js";
 import { setLanguage, getLanguage, t, defaultLanguage } from "./lib/i18n.js";
+import { icon, hydrateIcons } from "./lib/icons.js";
 
 // ============================================================ helpers
 const $ = (id) => document.getElementById(id);
 const el = new Proxy({}, { get: (cache, id) => cache[id] ?? (cache[id] = $(id)) });
 const uid = () => Math.random().toString(36).slice(2, 10);
 const todayIso = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
-const CUE_ICON = { name: "🔔", question: "❓", task: "📝", key: "📌", definition: "📖" };
 const CUE_ORDER = ["name", "question", "task", "key", "definition"];
 
 function h(tag, props = {}, ...children) {
@@ -55,7 +55,7 @@ async function postJson(url, body) {
 const SETTINGS_KEY = "classcue.settings.v2";
 const settings = {
   name: "", terms: "", lang: "", outLang: "", engine: "whisper", ui: defaultLanguage(),
-  size: 30, contrast: false, dyslexia: false, vibrate: true,
+  size: 30, theme: "auto", dyslexia: false, vibrate: true,
   ...storage.get(SETTINGS_KEY, {}),
 };
 let myNameKeys = nameKeys(settings.name);
@@ -63,13 +63,14 @@ let myNameKeys = nameKeys(settings.name);
 const SETTING_INPUTS = {
   name: ["nameInput", "value"], terms: ["termsInput", "value"], lang: ["langSelect", "value"],
   outLang: ["outLangSelect", "value"], engine: ["engineSelect", "value"], ui: ["uiSelect", "value"],
-  size: ["sizeInput", "value"], contrast: ["contrastInput", "checked"], dyslexia: ["dyslexiaInput", "checked"],
+  size: ["sizeInput", "value"], theme: ["themeSelect", "value"], dyslexia: ["dyslexiaInput", "checked"],
   vibrate: ["vibrateInput", "checked"],
 };
 
 function applySettings() {
   document.documentElement.style.setProperty("--caption-size", `${settings.size}px`);
-  document.body.classList.toggle("contrast", Boolean(settings.contrast));
+  if (settings.theme && settings.theme !== "auto") document.documentElement.dataset.theme = settings.theme;
+  else delete document.documentElement.dataset.theme;
   document.body.classList.toggle("dyslexia", Boolean(settings.dyslexia));
   if (getLanguage() !== settings.ui) { setLanguage(settings.ui); renderAll(); }
   myNameKeys = nameKeys(settings.name);
@@ -142,13 +143,14 @@ let followLive = true;
 
 function lineNode(line) {
   const li = h("li", { class: `line ${line.status}`, dataset: { id: line.id } });
-  const time = new Date(line.at).toLocaleTimeString(getLanguage(), { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-  li.append(h("time", { datetime: new Date(line.at).toISOString() }, time));
+  const time = new Date(line.at).toLocaleTimeString(getLanguage(), { hour: "2-digit", minute: "2-digit" });
+  const meta = h("div", { class: "meta" }, h("time", { datetime: new Date(line.at).toISOString() }, time));
   if (line.cues?.length) {
     const sorted = CUE_ORDER.filter((c) => line.cues.includes(c));
-    li.append(h("span", { class: "chips" }, sorted.map((c) => h("span", { class: `chip cue-${c}` }, `${CUE_ICON[c]} ${t(`cue.${c}`)}`))));
+    meta.append(h("span", { class: "marks" }, sorted.map((c) => h("span", { class: `mark cue-${c}` }, icon(c, 18), t(`cue.${c}`)))));
     li.classList.add(`has-${sorted[0]}`);
   }
+  li.append(meta);
   const text = line.status === "pending" ? (line.interim || "…")
     : line.status === "failed" ? t(`line.${line.reason === "rateLimited" ? "rateLimited" : line.reason === "noKey" ? "noKey" : "failed"}`)
     : line.text;
@@ -171,6 +173,7 @@ function renderLines() {
 }
 
 function scrollToLive() {
+  if (!lesson.lines.length) { el.captions.scrollTop = 0; return; } // welcome screen starts at the top
   if (followLive) el.captions.scrollTop = el.captions.scrollHeight;
 }
 
@@ -214,7 +217,7 @@ function renderRail() {
   const events = cueEvents().slice(-8).reverse();
   el.railList.replaceChildren(...events.map(({ line, cue }) => h("li", {},
     h("button", { class: `rail-chip cue-${cue}`, onclick: () => focusLine(line.id), title: line.text },
-      h("span", { class: "rail-icon", "aria-hidden": "true" }, CUE_ICON[cue]),
+      icon(cue, 18),
       h("span", { class: "rail-label" }, t(`cue.${cue}`)),
       h("span", { class: "rail-ago" }, ago(line.at))))));
   el.railEmpty.hidden = events.length > 0 || Boolean(lesson.topic);
@@ -467,7 +470,7 @@ function renderTired() {
   if (!tiredSince) return;
   const events = cueEvents().filter((e) => e.line.at >= tiredSince).reverse();
   el.tiredList.replaceChildren(...events.map(({ line, cue }) => h("li", { class: `tired-item cue-${cue}` },
-    h("span", { class: "tired-cue" }, `${CUE_ICON[cue]} ${t(`cue.${cue}`)} · ${ago(line.at)}`),
+    h("span", { class: "tired-cue" }, icon(cue, 18), t(`cue.${cue}`), h("span", { class: "when" }, `(${ago(line.at)})`)),
     h("span", { class: "tired-text" }, line.text))));
   el.tiredNone.hidden = events.length > 0;
 }
@@ -533,7 +536,7 @@ function renderPack(target, opts = {}) {
       const date = new Date(target.startedAt).toISOString().slice(0, 10);
       download(`classcue-${date}.md`, buildNotesMarkdown(target, packLabels(), getLanguage()), "text/markdown");
     } }, t("btn.download")));
-  if (target === lesson) actions.append(h("button", { class: "primary", onclick: () => { el.packDialog.close(); startNewLesson(); } }, t("btn.newLesson")));
+  if (target === lesson) actions.append(h("button", { class: "primary-btn", onclick: () => { el.packDialog.close(); startNewLesson(); } }, t("btn.newLesson")));
   parts.push(actions);
   el.packBody.replaceChildren(...parts);
 }
@@ -673,8 +676,9 @@ function startDemo() {
 }
 
 function updateButtons() {
-  el.startBtn.textContent = t(running ? "btn.stop" : "btn.start");
+  el.startBtn.replaceChildren(icon(running ? "stop" : "mic", 24), h("span", {}, t(running ? "btn.stop" : "btn.start")));
   el.startBtn.classList.toggle("stop", Boolean(running));
+  document.body.classList.toggle("is-listening", Boolean(running));
   const hasLines = okLines().length > 0;
   el.lostBtn.disabled = !hasLines;
   el.tiredBtn.disabled = !hasLines && !running;
@@ -691,12 +695,38 @@ function renderAll() {
   if (statusKey) el.status.textContent = t(statusKey);
 }
 
+function initExtras() {
+  // Text size buttons on the main screen.
+  const setSize = (delta) => {
+    settings.size = Math.max(18, Math.min(64, Number(settings.size) + delta));
+    el.sizeInput.value = settings.size;
+    storage.set(SETTINGS_KEY, settings);
+    applySettings();
+  };
+  el.sizeDown.addEventListener("click", () => setSize(-4));
+  el.sizeUp.addEventListener("click", () => setSize(4));
+  // The welcome screen's name box is the same setting as in Settings.
+  el.welcomeName.value = settings.name;
+  el.welcomeName.addEventListener("input", () => {
+    settings.name = el.welcomeName.value;
+    el.nameInput.value = settings.name;
+    storage.set(SETTINGS_KEY, settings);
+    applySettings();
+  });
+  el.nameInput.addEventListener("input", () => { el.welcomeName.value = el.nameInput.value; });
+  const openHelp = () => el.helpDialog.showModal();
+  el.helpBtn.addEventListener("click", openHelp);
+  el.welcomeHelp.addEventListener("click", openHelp);
+}
+
 function init() {
+  hydrateIcons();
   setLanguage(settings.ui);
   initSettings();
   applySettings();
   initScrolling();
   initTasks();
+  initExtras();
 
   el.startBtn.addEventListener("click", () => (running ? stop() : start()));
   el.sampleBtn.addEventListener("click", startDemo);

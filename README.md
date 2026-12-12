@@ -34,6 +34,18 @@ ClassCue is a phone-first web app. Put your phone on the desk, tap **Start**, an
 - **Students with ADHD or auditory processing difficulties**, who lose the thread and need to catch up quickly.
 - **Students learning in a second language**, who get recaps and notes in their own language.
 
+## Designed to be easy for everyone
+
+The interface looks like a classroom whiteboard: dark ink on a light board, with marker colours for the moments that matter.
+
+- **Every button has a word, not just an icon.** Icons are simple line drawings instead of emoji, which look different on every phone and are read out oddly by screen readers.
+- **Colour is never the only signal.** Each mark has a colour, an icon and a word.
+- **Three colour themes:** light, dark, and high contrast (yellow on black). By default it follows the phone's setting.
+- **A− / A+ on the main screen** for text size. Atkinson Hyperlegible, a font made for readers with low vision, throughout.
+- **Readable old captions.** Older lines change colour, not transparency, so they stay above WCAG AA contrast.
+- **Big targets** (at least 48 px), visible keyboard focus, `aria-live` announcements for marks and name alerts, and reduced motion respected.
+- **First steps on the first screen**, and a Help page that explains every mark and button in plain words. Interface in English and Russian.
+
 ## How it works
 
 ```
@@ -131,9 +143,13 @@ docs/           screenshots
 
 ## Screenshots
 
-| Captions + cues | It's you! | I'm lost | Tired mode | Lesson notes |
+| First steps | Captions with marks | It's you! | Rest eyes | Lesson notes |
 |---|---|---|---|---|
-| ![](docs/screenshots/1-captions.png) | ![](docs/screenshots/2-its-you.png) | ![](docs/screenshots/3-im-lost.png) | ![](docs/screenshots/4-tired-mode.png) | ![](docs/screenshots/6-lesson-notes.png) |
+| ![](docs/screenshots/0-welcome.png) | ![](docs/screenshots/1-captions.png) | ![](docs/screenshots/2-its-you.png) | ![](docs/screenshots/4-tired-mode.png) | ![](docs/screenshots/6-lesson-notes.png) |
+
+| On a laptop: marks sit in the margin | High contrast theme | Russian interface |
+|---|---|---|
+| ![](docs/screenshots/8-desktop.png) | ![](docs/screenshots/9-high-contrast.png) | ![](docs/screenshots/7-russian.png) |
 
 ## Roadmap
 
