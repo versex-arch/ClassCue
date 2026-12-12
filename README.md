@@ -27,6 +27,8 @@ ClassCue is a phone-first web app. Put your phone on the desk, tap **Start**, an
 | 📘 | **Lesson notes** | After class: summary, key terms, a 5-question self-check quiz, homework, and the full transcript, downloadable as Markdown. Past lessons stay on the device. |
 | 🌍 | **Languages** | Lessons in English, Russian or Kazakh. Interface in English and Russian. Recaps and notes can be written in a different language from the lesson, which helps students studying in a second language. |
 
+**Watch the demo (under 2 min):** https://www.youtube.com/watch?v=ewjvB5E5m4Y
+
 **Try it without a classroom:** open https://classcue-xi.vercel.app and tap **Try a sample lesson first**. A scripted lesson plays through every feature.
 
 ### Who it helps

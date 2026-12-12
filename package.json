@@ -6,8 +6,14 @@
   "description": "Live classroom captions that tell you what matters.",
   "scripts": {
     "dev": "node --env-file=.env dev-server.mjs",
-    "test": "node --test"
+    "test": "node --test",
+    "demo": "node demo/record-demo.mjs"
   },
-  "engines": { "node": ">=20.6" },
-  "license": "MIT"
+  "engines": {
+    "node": ">=20.6"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "playwright": "^1.63.0"
+  }
 }

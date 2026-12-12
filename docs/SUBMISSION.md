@@ -18,7 +18,7 @@ It helps deaf and hard-of-hearing students, students with ADHD or auditory proce
 
 ## Links
 
-- Demo video: <YOUTUBE LINK>
+- Demo video: https://www.youtube.com/watch?v=ewjvB5E5m4Y
 - Live demo: https://classcue-xi.vercel.app. Tap **Try a sample lesson first** to see every feature without a microphone.
 - Code: https://github.com/versex-arch/ClassCue
 
